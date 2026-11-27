@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendBulkNotification;
 use App\Models\User;
-use App\Services\FirebaseNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -55,35 +55,28 @@ class NotificationController extends Controller
                 ->get(['id', 'fcm_token']);
         }
 
-        $sentTokens = [];
-        $tokens = [];
-        foreach ($users as $user) {
-            if (in_array($user->fcm_token, $sentTokens)) continue;
-            $sentTokens[] = $user->fcm_token;
-            $tokens[]     = $user->fcm_token;
-        }
+        $tokens = $users->pluck('fcm_token')->unique()->values()->all();
 
-        $result = FirebaseNotification::sendBulk(
-            $tokens,
-            $title,
-            $message,
-            array_filter(['type' => 'broadcast', 'image' => $imageUrl])
-        );
-        $sent   = $result['sent'];
-        $failed = $result['failed'];
-
-        DB::table('notification_logs')->insert([
+        $logId = DB::table('notification_logs')->insertGetId([
             'title'        => $title,
             'message'      => $message,
             'target'       => $target,
             'user_id'      => $target === 'specific' ? $request->user_id : null,
-            'sent_count'   => $sent,
-            'failed_count' => $failed,
+            'sent_count'   => 0,
+            'failed_count' => 0,
             'created_at'   => now(),
             'updated_at'   => now(),
         ]);
 
+        SendBulkNotification::dispatch(
+            $tokens,
+            $title,
+            $message,
+            array_filter(['type' => 'broadcast', 'image' => $imageUrl]),
+            $logId
+        );
+
         return redirect()->route('admin.notification.index')
-            ->with('success', "Notification sent! ✅ Sent: {$sent} | ❌ Failed: {$failed}");
+            ->with('success', 'Notification queue mein add ho gaya! 🚀 ' . count($tokens) . ' users ko bheja ja raha hai background mein.');
     }
 }
