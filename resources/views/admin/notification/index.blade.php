@@ -110,7 +110,7 @@
         <div class="table-responsive">
             <table class="table table-bordered" style="font-size:13px;">
                 <thead style="background:linear-gradient(135deg,#0a6ebd,#00b074);color:#fff;">
-                    <tr><th>#</th><th>Title</th><th>Message</th><th>Sent To</th><th>Sent</th><th>Failed</th><th>Time</th></tr>
+                    <tr><th>#</th><th>Title</th><th>Message</th><th>Sent To</th><th>Sent</th><th>Failed</th><th>Status</th><th>Time</th></tr>
                 </thead>
                 <tbody>
                     @foreach($logs as $i => $log)
@@ -127,6 +127,13 @@
                         </td>
                         <td><span style="color:#00b074;font-weight:700;">{{ $log->sent_count }}</span></td>
                         <td><span style="color:#ef4444;font-weight:700;">{{ $log->failed_count }}</span></td>
+                        <td>
+                            @if($log->sent_count == 0 && $log->failed_count == 0)
+                                <span class="processing-badge" style="background:#fff7ed;color:#f97316;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;">⏳ Processing...</span>
+                            @else
+                                <span style="background:#f0fff8;color:#00b074;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;">✅ Done</span>
+                            @endif
+                        </td>
                         <td style="color:#888;">{{ \Carbon\Carbon::parse($log->created_at)->format('d M Y h:i A') }}</td>
                     </tr>
                     @endforeach
@@ -148,6 +155,11 @@ document.getElementById('notif_form').addEventListener('submit', function(e) {
     btn.disabled = true;
     btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Sending...';
 });
+
+// Auto-refresh if any job is still processing
+if (document.querySelectorAll('.processing-badge').length > 0) {
+    setTimeout(function() { location.reload(); }, 5000);
+}
 
 function toggleUserSelect(val) {
     document.getElementById('specific_user_row').style.display = val === 'specific' ? 'flex' : 'none';
