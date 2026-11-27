@@ -157,9 +157,9 @@ document.getElementById('notif_form').addEventListener('submit', function(e) {
 });
 
 // Auto-refresh if any job is still processing
-if (document.querySelectorAll('.processing-badge').length > 0) {
-    setTimeout(function() { location.reload(); }, 5000);
-}
+// if (document.querySelectorAll('.processing-badge').length > 0) {
+//     setTimeout(function() { location.reload(); }, 5000);
+// }
 
 function toggleUserSelect(val) {
     document.getElementById('specific_user_row').style.display = val === 'specific' ? 'flex' : 'none';
