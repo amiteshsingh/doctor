@@ -104,22 +104,23 @@ class VisitorAnalyticsController extends Controller
         $history      = $historyQuery->skip(($page - 1) * $pageSize)->take($pageSize)->get();
 
         // ── Logged-in user visits list ─────────────────────────────────────
-        $userVisits = VisitorLog::whereBetween('visitor_logs.created_at', [
+        $userVisits = DB::table('visitor_logs')
+            ->join('users', 'visitor_logs.user_id', '=', 'users.id')
+            ->whereBetween('visitor_logs.created_at', [
                 $dateFrom . ' 00:00:00',
                 $dateTo   . ' 23:59:59',
             ])
-            ->join('users', 'visitor_logs.user_id', '=', 'users.id')
             ->select(
                 'users.id as user_id',
-                'users.name as user_name',
-                'users.email as user_email',
+                DB::raw('MAX(users.name) as user_name'),
+                DB::raw('MAX(users.email) as user_email'),
                 DB::raw('COUNT(visitor_logs.id) as visit_count'),
                 DB::raw('MAX(visitor_logs.created_at) as last_visit'),
                 DB::raw('MAX(visitor_logs.ip_address) as last_ip'),
                 DB::raw('MAX(visitor_logs.city) as last_city'),
                 DB::raw('MAX(visitor_logs.country) as last_country')
             )
-            ->groupBy('users.id', 'users.name', 'users.email')
+            ->groupBy('users.id')
             ->orderByDesc('visit_count')
             ->limit(50)
             ->get();
