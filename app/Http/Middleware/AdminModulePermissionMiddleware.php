@@ -18,7 +18,12 @@ class AdminModulePermissionMiddleware
             abort(403);
         }
 
-        if ((int) $user->id === 1 || in_array($routeName, ['admin.dashboard', 'admin.edit-profile', 'admin.update-profile'], true)) {
+        if ((int) $user->id === 1 || in_array($routeName, [
+            'admin.dashboard',
+            'admin.edit-profile',
+            'admin.update-profile',
+            'admin.visitor-analytics.index',
+        ], true)) {
             return $next($request);
         }
 
