@@ -209,8 +209,11 @@ class DoctorController extends Controller
             $languages = DB::table('languages')->get()->toArray();
             $hospitals = DB::table('hospitals')->where('updated_by', Session::get('user_id'))->get()->toArray();
             $states = DB::table('states')->get()->toArray();
+            $clinicMaster = isset($data['id']) && !empty($data['id'])
+                ? DB::table('invoice_master')->where('added_by', Session::get('user_id'))->first()
+                : null;
 
-            return view('doctor.mydoctor.add', compact('doctor', 'specializations', 'languages', 'states', 'hospitals'));
+            return view('doctor.mydoctor.add', compact('doctor', 'specializations', 'languages', 'states', 'hospitals', 'clinicMaster'));
         }
     }
 
@@ -474,6 +477,53 @@ class DoctorController extends Controller
     }
 
 
+
+    public function saveClinicMaster(Request $request)
+    {
+        try {
+            $request->validate(['consultation_fee' => 'required|numeric']);
+
+            $userId   = Session::get('user_id');
+            $doctorId = $request->doctor_id;
+            $doctor   = DB::table('doctors')->where('id', $doctorId)->where('added_by', $userId)->first();
+            if (!$doctor) return response()->json(['status' => 403, 'msg' => 'Unauthorized.']);
+
+            $bookingMode = in_array($request->booking_mode, ['ONLINE','OFFLINE']) ? $request->booking_mode : 'ONLINE';
+            $tokenMode   = in_array($request->token_mode, ['AUTOMATIC','MANUAL'])  ? $request->token_mode  : 'AUTOMATIC';
+
+            $data = [
+                'hospital_clinic_name' => $request->hospital_clinic_name ?? '',
+                'consultation_fee'     => $request->consultation_fee,
+                'start_time'           => $request->start_time    ?: null,
+                'end_time_slot'        => $request->end_time_slot ?: null,
+                'duration_time_slot'   => $request->duration_time_slot ?: 15,
+                'max_bookings'         => $request->max_bookings ? (int)$request->max_bookings : 20,
+                'booking_mode'         => $bookingMode,
+                'token_mode'           => $tokenMode,
+                'working_days'         => $request->working_days ? json_encode($request->working_days) : null,
+                'address'              => '',
+                'phone_no'             => '',
+                'email'                => '',
+                'updated_by'           => $userId,
+                'updated_at'           => now(),
+            ];
+
+            $existing = DB::table('invoice_master')->where('added_by', $userId)->first();
+            if ($existing) {
+                DB::table('invoice_master')->where('id', $existing->id)->update($data);
+            } else {
+                $data['doctor_id']  = $doctorId;
+                $data['added_by']   = $userId;
+                $data['updated_by'] = $userId;
+                $data['created_at'] = now();
+                DB::table('invoice_master')->insert($data);
+            }
+
+            return response()->json(['status' => 200, 'msg' => 'Clinic setup saved successfully.']);
+        } catch (\Exception $e) {
+            return response()->json(['status' => 500, 'msg' => $e->getMessage()]);
+        }
+    }
 
     public function delete(Request $request, $id){
         if(empty(Session::get('user_id'))){

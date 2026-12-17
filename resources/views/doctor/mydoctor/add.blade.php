@@ -164,9 +164,14 @@ textarea.dform-control { resize:vertical; min-height:80px; }
                     <i class="fa fa-map-marker"></i> Location & Education
                 </a>
             </li>
-            <li class="nav-item">
+            <li class="nav-item" style="display:none;">
                 <a class="nav-link" href="#tab4" data-toggle="tab">
                     <i class="fa fa-calendar-check-o"></i> Availability
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#tab7" data-toggle="tab">
+                    <i class="fa fa-hospital-o"></i> Clinic Setup
                 </a>
             </li>
             <li class="nav-item">
@@ -477,6 +482,87 @@ textarea.dform-control { resize:vertical; min-height:80px; }
                     <div class="mt-3">
                         <button type="submit" id="save_doctor_availability" class="btn-submit">
                             <i class="fa fa-save"></i> Save Availability
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            {{-- ══ TAB 7: Clinic Setup ══ --}}
+            <div class="tab-pane" id="tab7">
+                <form method="POST" id="clinic_form">
+                    @csrf
+                    <input type="hidden" name="doctor_id" value="{{ $doctor->id }}">
+
+                    <div class="sec-head">
+                        <div class="sec-icon si-green"><i class="fa fa-hospital-o"></i></div>
+                        Clinic / Time Slot Setup
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="dform-label">Clinic / Hospital Name</label>
+                            <input type="text" class="dform-control" name="hospital_clinic_name" value="{{ $clinicMaster->hospital_clinic_name ?? '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="dform-label">Consultation Fee (₹) <span class="text-danger">*</span></label>
+                            <input type="number" class="dform-control" name="consultation_fee" value="{{ $clinicMaster->consultation_fee ?? '' }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="dform-label">Start Time (24hr)</label>
+                            <input type="time" class="dform-control" name="start_time" value="{{ $clinicMaster->start_time ?? '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="dform-label">End Time (24hr)</label>
+                            <input type="time" class="dform-control" name="end_time_slot" value="{{ $clinicMaster->end_time_slot ?? '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="dform-label">Slot Duration (minutes)</label>
+                            <select class="dform-control" name="duration_time_slot">
+                                @foreach([5,10,15,20,30,45,60] as $d)
+                                    <option value="{{ $d }}" {{ ($clinicMaster->duration_time_slot ?? 15) == $d ? 'selected' : '' }}>{{ $d }} min</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="dform-label">Max Bookings Per Day</label>
+                            <input type="number" class="dform-control" name="max_bookings" value="{{ $clinicMaster->max_bookings ?? 20 }}" min="1">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="dform-label">Booking Mode</label>
+                            <select class="dform-control" name="booking_mode">
+                                <option value="ONLINE"  {{ ($clinicMaster->booking_mode ?? 'ONLINE') == 'ONLINE'  ? 'selected' : '' }}>Online Only</option>
+                                <option value="OFFLINE" {{ ($clinicMaster->booking_mode ?? '') == 'OFFLINE' ? 'selected' : '' }}>Offline Only</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="dform-label">Token Mode</label>
+                            <select class="dform-control" name="token_mode">
+                                <option value="AUTOMATIC" {{ ($clinicMaster->token_mode ?? 'AUTOMATIC') == 'AUTOMATIC' ? 'selected' : '' }}>Automatic</option>
+                                <option value="MANUAL"    {{ ($clinicMaster->token_mode ?? '') == 'MANUAL' ? 'selected' : '' }}>Manual</option>
+                            </select>
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="dform-label">Working Days</label>
+                            @php
+                                $savedDays = [];
+                                if (!empty($clinicMaster->working_days)) {
+                                    $savedDays = json_decode($clinicMaster->working_days, true) ?? [];
+                                }
+                            @endphp
+                            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                                @foreach(['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as $day)
+                                    <label style="display:flex;align-items:center;gap:6px;background:#f8fbff;border:1.5px solid #e2e8f0;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:13px;">
+                                        <input type="checkbox" name="working_days[]" value="{{ $day }}" {{ in_array($day, $savedDays) ? 'checked' : '' }} style="accent-color:#0a6ebd;width:15px;height:15px;">
+                                        {{ $day }}
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <button type="submit" class="btn-submit">
+                            <i class="fa fa-save"></i> Save Clinic Setup
                         </button>
                     </div>
                 </form>
@@ -848,6 +934,29 @@ document.addEventListener('DOMContentLoaded', function () {
             initPicker();
         }
     }, 100);
+
+    // Clinic Setup form
+    var clinicForm = document.getElementById('clinic_form');
+    if (clinicForm) {
+        clinicForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var btn = clinicForm.querySelector('button[type=submit]');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Saving...';
+            fetch('{{ route("doctor.mydoctor.clinic.save") }}', {
+                method: 'POST',
+                body: new FormData(clinicForm),
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(r => r.json())
+            .then(data => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa fa-save"></i> Save Clinic Setup';
+                alert(data.status === 200 ? '\u2705 ' + data.msg : '\u274c ' + data.msg);
+            })
+            .catch(() => { btn.disabled = false; alert('Network error'); });
+        });
+    }
 });
 </script>
 

@@ -31,7 +31,7 @@ class RegisterController extends Controller
      * @var string
      */
     // protected $redirectTo = '/home';
-    protected $redirectTo = '/doctor/dashboard';
+    protected $redirectTo = '/doctor/setup';
 
     /**
      * Create a new controller instance.
@@ -71,9 +71,10 @@ class RegisterController extends Controller
         \Log::info('Register data: ', ['name'=>$data['name'], 'email'=>$data['email'], 'phone'=>$data['phone'] ?? 'NOT SET']);
 
         $user = User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
+            'name'     => $data['name'],
+            'email'    => $data['email'],
             'password' => Hash::make($data['password']),
+            'phone_no' => $data['phone'],
         ]);
 
         // Assign role

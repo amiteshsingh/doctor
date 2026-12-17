@@ -27,6 +27,8 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 
 use App\Http\Controllers\Admin\PregnancyController as AdminPregnancyController;
 
+use App\Http\Controllers\Doctor\DoctorSetupController;
+
 // Route::get('/', function () {
 //     return view('welcome');
 // });
@@ -200,7 +202,15 @@ Route::middleware(['admin', 'admin.permission'])->prefix('admin')->group(functio
 // Doctor Routes
 // Doctor Routes
 Route::middleware(['doctor'])->prefix('doctor')->group(function () {
-    
+
+    // Setup Wizard (after registration)
+    Route::get('/setup', [DoctorSetupController::class, 'index'])->name('doctor.setup');
+    Route::post('/setup/basic', [DoctorSetupController::class, 'saveBasic'])->name('doctor.setup.basic');
+    Route::post('/setup/specializations', [DoctorSetupController::class, 'saveSpecializations'])->name('doctor.setup.specializations');
+    Route::post('/setup/location', [DoctorSetupController::class, 'saveLocation'])->name('doctor.setup.location');
+    Route::post('/setup/availability', [DoctorSetupController::class, 'saveAvailability'])->name('doctor.setup.availability');
+    Route::post('/setup/clinic', [DoctorSetupController::class, 'saveClinic'])->name('doctor.setup.clinic');
+
     Route::get('/dashboard', [DoctorPanelController::class, 'dashboard'])->name('doctor.dashboard');
     Route::get('/edit-profile', [DoctorPanelController::class, 'editProfile'])->name('doctor.edit-profile');
     Route::post('/update-profile', [DoctorPanelController::class, 'update'])->name('doctor.update-profile');
@@ -208,6 +218,7 @@ Route::middleware(['doctor'])->prefix('doctor')->group(function () {
     Route::any('/mydoctor', [DoctorPanelController::class, 'index'])->name('doctor.mydoctor');
     Route::any('/mydoctor/add', [DoctorPanelController::class, 'add'])->name('doctor.mydoctor.add');
     Route::any('/mydoctor/delete/{id}', [DoctorPanelController::class, 'delete'])->name('doctor.mydoctor.delete');
+    Route::post('/mydoctor/clinic-save', [DoctorPanelController::class, 'saveClinicMaster'])->name('doctor.mydoctor.clinic.save');
     Route::any('/mydoctor/doctor_specialization', [DoctorPanelController::class, 'doctorSpecializations'])->name('doctor.mydoctor.hospital_specialization');
     Route::any('/mydoctor/doctor_location', [DoctorPanelController::class, 'doctorLocation'])->name('doctor.mydoctor.doctor_location');
     Route::post('/mydoctor/doctor_availability', [DoctorPanelController::class, 'doctorAvailability'])->name('doctor.mydoctor.doctor_availability');
