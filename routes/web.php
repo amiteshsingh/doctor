@@ -185,6 +185,9 @@ Route::middleware(['admin', 'admin.permission'])->prefix('admin')->group(functio
     Route::get('/daily-quiz/{id}/toggle',  [\App\Http\Controllers\Admin\DailyQuizController::class, 'toggle'])->name('admin.daily-quiz.toggle');
     Route::get('/daily-quiz/{id}/results', [\App\Http\Controllers\Admin\DailyQuizController::class, 'results'])->name('admin.daily-quiz.results');
 
+    // Visitor Analytics
+    Route::get('/visitor-analytics', [\App\Http\Controllers\Admin\VisitorAnalyticsController::class, 'index'])->name('admin.visitor-analytics.index');
+
     // Profile
     Route::get('/edit-profile',    [AdminController::class, 'editProfile'])->name('admin.edit-profile');
     Route::post('/update-profile', [AdminController::class, 'updateProfile'])->name('admin.update-profile');

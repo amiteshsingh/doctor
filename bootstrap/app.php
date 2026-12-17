@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->append(\App\Http\Middleware\UpdateLastSeen::class);
+        $middleware->append(\App\Http\Middleware\TrackVisitor::class);
         $middleware->alias([
             'admin'  => \App\Http\Middleware\AdminMiddleware::class,
             'admin.permission' => \App\Http\Middleware\AdminModulePermissionMiddleware::class,

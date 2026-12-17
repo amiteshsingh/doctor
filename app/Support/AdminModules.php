@@ -21,6 +21,7 @@ class AdminModules
         'database_backups' => ['label' => 'Database Backup', 'route' => 'admin.database-backup.index'],
         'banners' => ['label' => 'Banners', 'route' => 'admin.banner'],
         'testimonials' => ['label' => 'Testimonials', 'route' => 'admin.testimonial'],
+        'visitor_analytics' => ['label' => 'Visitor Analytics', 'route' => 'admin.visitor-analytics.index'],
     ];
 
     public static function permissionsFor(int $userId): array
@@ -62,6 +63,7 @@ class AdminModules
             'admin.app-users' => 'app_users',
             'admin.specialization' => 'specializations',
             'admin.testimonial' => 'testimonials',
+            'admin.visitor-analytics' => 'visitor_analytics',
             'admin.pregnancy' => 'pregnancy_tracker',
             'admin.database-backup' => 'database_backups',
             'admin.notification' => 'notifications',

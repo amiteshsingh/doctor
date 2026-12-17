@@ -76,6 +76,11 @@
                             <a href="{{ route('admin.database-backup.index') }}"><i class="fa fa-database"></i> <span>Database Backup</span></a>
                         </li>
                         @endif
+                        @if(\App\Support\AdminModules::allows((int) Auth::id(), $adminModulePermissions ?? [], 'visitor_analytics', 'access') && \App\Support\AdminModules::allows((int) Auth::id(), $adminModulePermissions ?? [], 'visitor_analytics', 'view'))
+                        <li class="{{ request()->routeIs('admin.visitor-analytics.*') ? 'active' : '' }}">
+                            <a href="{{ route('admin.visitor-analytics.index') }}"><i class="fa fa-bar-chart"></i> <span>Visitor Analytics</span></a>
+                        </li>
+                        @endif
                         @if((int) Auth::id() === 1)
                         <li class="{{ request()->routeIs('admin.permissions.*') ? 'active' : '' }}">
                             <a href="{{ route('admin.permissions.index') }}"><i class="fa fa-lock"></i> <span>Admin Permissions</span></a>
