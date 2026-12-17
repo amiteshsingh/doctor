@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\VisitorLog;
+use App\Services\IpLocationService;
 
 class TrackVisitor
 {
@@ -16,7 +17,7 @@ class TrackVisitor
         'admin/*',
         'login', 'logout', 'register',
         'password/*',
-        'up',                       // health check
+        'up',
         '_debugbar/*',
         'api/*',
     ];
@@ -49,14 +50,17 @@ class TrackVisitor
             // Skip non-2xx responses
             if ($response->getStatusCode() >= 400) return $response;
 
-            $ua       = $request->userAgent();
-            $ip       = $request->ip();
-            $userId   = Auth::check() ? Auth::id() : null;
+            $ua     = $request->userAgent();
+            $ip     = $request->ip();
+            $userId = Auth::check() ? Auth::id() : null;
 
-            // Try session-based fallback (doctor/admin legacy session)
+            // Session-based fallback for doctor/admin panel
             if (!$userId && $request->session()->has('user_id')) {
                 $userId = $request->session()->get('user_id');
             }
+
+            // Geo-location via IpLocationService
+            $geo = (new IpLocationService())->fetch($ip);
 
             VisitorLog::create([
                 'user_id'    => $userId,
@@ -69,15 +73,14 @@ class TrackVisitor
                 'page_title' => null,
                 'referer'    => substr($request->headers->get('referer', ''), 0, 500) ?: null,
                 'method'     => $request->method(),
-                'country'    => null,
-                'region'     => null,
-                'city'       => null,
-                'isp'        => null,
-                'latitude'   => null,
-                'longitude'  => null,
+                'country'    => $geo['country']  ?? null,
+                'region'     => $geo['region']   ?? null,
+                'city'       => $geo['city']     ?? null,
+                'isp'        => $geo['isp']      ?? null,
+                'latitude'   => $geo['lat']      ?? null,
+                'longitude'  => $geo['lng']      ?? null,
             ]);
         } catch (\Throwable $e) {
-            // Never let tracking break the actual response
             \Log::warning('TrackVisitor middleware error: ' . $e->getMessage());
         }
 
