@@ -104,7 +104,10 @@ class VisitorAnalyticsController extends Controller
         $history      = $historyQuery->skip(($page - 1) * $pageSize)->take($pageSize)->get();
 
         // ── Logged-in user visits list ─────────────────────────────────────
-        $userVisits = (clone $base)
+        $userVisits = VisitorLog::whereBetween('visitor_logs.created_at', [
+                $dateFrom . ' 00:00:00',
+                $dateTo   . ' 23:59:59',
+            ])
             ->join('users', 'visitor_logs.user_id', '=', 'users.id')
             ->select(
                 'users.id as user_id',
