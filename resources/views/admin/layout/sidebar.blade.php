@@ -6,6 +6,9 @@
                         <li class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                             <a href="{{ route('admin.dashboard') }}"><i class="fa fa-dashboard"></i> <span>Dashboard</span></a>
                         </li>
+                        <li class="{{ request()->routeIs('admin.visitor-analytics.*') ? 'active' : '' }}">
+                            <a href="{{ route('admin.visitor-analytics.index') }}"><i class="fa fa-bar-chart"></i> <span>Visitor Analytics</span></a>
+                        </li>
                         @if(\App\Support\AdminModules::allows((int) Auth::id(), $adminModulePermissions ?? [], 'hospitals', 'access') && \App\Support\AdminModules::allows((int) Auth::id(), $adminModulePermissions ?? [], 'hospitals', 'view'))
                         <li class="{{ request()->routeIs('admin.hospital') || request()->routeIs('admin.hospital.*') ? 'active' : '' }}">
                             <a href="{{ route('admin.hospital') }}"><i class="fa fa-hospital-o"></i> <span>Hospitals</span></a>
@@ -74,11 +77,6 @@
                         @if(\App\Support\AdminModules::allows((int) Auth::id(), $adminModulePermissions ?? [], 'database_backups', 'access') && \App\Support\AdminModules::allows((int) Auth::id(), $adminModulePermissions ?? [], 'database_backups', 'view'))
                         <li class="{{ request()->routeIs('admin.database-backup.*') ? 'active' : '' }}">
                             <a href="{{ route('admin.database-backup.index') }}"><i class="fa fa-database"></i> <span>Database Backup</span></a>
-                        </li>
-                        @endif
-                        @if(\App\Support\AdminModules::allows((int) Auth::id(), $adminModulePermissions ?? [], 'visitor_analytics', 'access') && \App\Support\AdminModules::allows((int) Auth::id(), $adminModulePermissions ?? [], 'visitor_analytics', 'view'))
-                        <li class="{{ request()->routeIs('admin.visitor-analytics.*') ? 'active' : '' }}">
-                            <a href="{{ route('admin.visitor-analytics.index') }}"><i class="fa fa-bar-chart"></i> <span>Visitor Analytics</span></a>
                         </li>
                         @endif
                         @if((int) Auth::id() === 1)
